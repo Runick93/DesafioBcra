@@ -17,4 +17,9 @@
     <Folder Include="Controllers\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\DesafioBcra.Application\DesafioBcra.Application.csproj" />
+    <ProjectReference Include="..\DesafioBcra.Infrastructure\DesafioBcra.Infrastructure.csproj" />
+  </ItemGroup>
+
 </Project>
