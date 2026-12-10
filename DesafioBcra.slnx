@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="DesafioBcra.Api/DesafioBcra.Api.csproj" />
+  <Project Path="DesafioBcra.Application/DesafioBcra.Application.csproj" />
+  <Project Path="DesafioBcra.Domain/DesafioBcra.Domain.csproj" />
+  <Project Path="DesafioBcra.Infrastructure/DesafioBcra.Infrastructure.csproj" />
+</Solution>

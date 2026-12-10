@@ -1,0 +1,6 @@
+@DesafioBcra.Api_HostAddress = http://localhost:5022
+
+GET {{DesafioBcra.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
