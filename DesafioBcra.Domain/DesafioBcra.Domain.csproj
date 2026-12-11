@@ -6,4 +6,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\DesafioBcra.Infrastructure\DesafioBcra.Infrastructure.csproj" />
+  </ItemGroup>
+
 </Project>
