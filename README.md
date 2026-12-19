@@ -14,3 +14,28 @@ API REST en .NET 10 con arquitectura por capas (Domain / Application / Infrastru
 - Las consultas previstas son simples (listados, búsqueda por CUIT, cuenta con sus movimientos), por lo que SQL explícito con Dapper las cubre sin dificultad.
 - Dapper deja el SQL visible y bajo control, lo que facilita la revisión por DBAs y el log de las queries ejecutadas.
 - EF Core en modo database-first sería posible, pero agrega peso y complejidad (mapeo, `DbContext`) sin aportar valor real en este alcance.
+
+### 2. Índices sobre las claves foráneas
+
+**Decisión:** se crean índices sobre `Cuentas.idCliente` y `Movimientos.idCuenta`.
+
+**Motivos:**
+- La clave primaria solo indexa su propia columna: `Clientes.id` queda indexado, pero `Cuentas.idCliente` no, y SQLite no indexa las claves foráneas automáticamente.
+- Las consultas previstas (cuentas de un cliente, movimientos de una cuenta) filtran por esas columnas. Sin índice, cada una recorre la tabla completa.
+
+### 3. Integridad referencial: `PRAGMA foreign_keys = ON`
+
+**Decisión:** se activa `PRAGMA foreign_keys = ON` en cada conexión a SQLite.
+
+**Motivos:**
+- SQLite declara las claves foráneas pero no las hace cumplir salvo que se active el pragma, y el ajuste vale por conexión.
+- Con el pragma, la base rechaza un movimiento de una cuenta inexistente e impide borrar un cliente que tiene cuentas. Sin él, la relación del modelo quedaría solo como documentación.
+- Implica que el seed debe insertar en orden: clientes, cuentas y movimientos.
+
+### 4. Seed idempotente: `INSERT OR IGNORE` con ids fijos
+
+**Decisión:** `seed.sql` inserta los datos con ids fijos y `INSERT OR IGNORE`.
+
+**Motivos:**
+- El seed debe poder ejecutarse varias veces sin error. Sin esto, la segunda corrida chocaría con la clave primaria y fallaría.
+- Con `INSERT OR IGNORE`, SQLite omite las filas que ya existen y continúa. Los ids fijos permiten identificar qué fila ya está cargada.
