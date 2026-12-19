@@ -13,6 +13,9 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
 COPY ["DesafioBcra.Api/DesafioBcra.Api.csproj", "DesafioBcra.Api/"]
+COPY ["DesafioBcra.Application/DesafioBcra.Application.csproj", "DesafioBcra.Application/"]
+COPY ["DesafioBcra.Domain/DesafioBcra.Domain.csproj", "DesafioBcra.Domain/"]
+COPY ["DesafioBcra.Infrastructure/DesafioBcra.Infrastructure.csproj", "DesafioBcra.Infrastructure/"]
 RUN dotnet restore "./DesafioBcra.Api/DesafioBcra.Api.csproj"
 COPY . .
 WORKDIR "/src/DesafioBcra.Api"
