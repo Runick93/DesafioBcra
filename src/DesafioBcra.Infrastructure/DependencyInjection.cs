@@ -1,3 +1,5 @@
+using DesafioBcra.Domain.Interfaces;
+using DesafioBcra.Infrastructure.Bcra;
 using DesafioBcra.Infrastructure.Options;
 using DesafioBcra.Infrastructure.Persistence;
 using Microsoft.Extensions.Configuration;
@@ -19,7 +21,7 @@ public static class DependencyInjection
         services.AddMemoryCache();
         services.AddSingleton<IDbConnectionFactory, SqliteConnectionFactory>();
 
-        services.AddHttpClient("BcraApi", (sp, client) =>
+        services.AddHttpClient<IBcraClient, BcraClient>((sp, client) =>
         {
             var options = sp.GetRequiredService<IOptions<BcraApiOptions>>().Value;
             var baseAddress = options.BaseAddress.EndsWith('/')
