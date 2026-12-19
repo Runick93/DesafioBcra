@@ -39,3 +39,15 @@ API REST en .NET 10 con arquitectura por capas (Domain / Application / Infrastru
 **Motivos:**
 - El seed debe poder ejecutarse varias veces sin error. Sin esto, la segunda corrida chocaría con la clave primaria y fallaría.
 - Con `INSERT OR IGNORE`, SQLite omite las filas que ya existen y continúa. Los ids fijos permiten identificar qué fila ya está cargada.
+
+### 5. Modelos de la situación crediticia del BCRA
+
+**Decisión:** los modelos `SituacionCrediticia`, `PeriodoDeuda` y `EntidadDeuda` (en `DesafioBcra.Domain/Models`) se deserializan directamente de la respuesta de la API de la Central de Deudores.
+
+**Origen:**
+- El enunciado del desafío no describe la respuesta del BCRA. La estructura se tomó de una respuesta real de `GET /centraldedeudores/v1.0/deudas/{cuit}`:
+  - `results` → `SituacionCrediticia` (`identificacion`, `denominacion`)
+  - `periodos[]` → `PeriodoDeuda` (`periodo`)
+  - `entidades[]` → `EntidadDeuda` (`entidad`, `situacion`, `fechaSit1`, `monto`, `diasAtrasoPago`, `refinanciaciones`, `recategorizacionOblig`, `situacionJuridica`, `irrecDisposicionTecnica`, `enRevision`, `procesoJud`)
+- Los nombres de los tipos son propios (el BCRA no los define). Los nombres de las propiedades coinciden con los campos del BCRA, por eso no hay DTOs intermedios.
+- `Situacion` es la clasificación del deudor (1 a 8, según la mora) y `FechaSit1` es la fecha de ingreso a esa situación. No se espera que venga vacía: si no hay situación de mora, la entidad no se informa. Aun así `FechaSit1` es `DateOnly?`, para que un dato faltante se vea como `null` y no como `0001-01-01`.
