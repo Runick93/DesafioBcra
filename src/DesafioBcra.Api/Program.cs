@@ -5,7 +5,7 @@ namespace DesafioBcra.Api
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static int Main(string[] args)
         {
             Log.Logger = new LoggerConfiguration()
                 .WriteTo.Console()
@@ -46,10 +46,12 @@ namespace DesafioBcra.Api
                 app.MapControllers();
 
                 app.Run();
+                return 0;
             }
             catch (Exception ex)
             {
                 Log.Fatal(ex, "Application terminated unexpectedly");
+                return 1;
             }
             finally
             {
