@@ -11,7 +11,7 @@ public sealed class SqliteConnectionFactory(IOptions<DatabaseOptions> databaseOp
 
     public async Task<IDbConnection> CreateConnectionAsync(CancellationToken cancellationToken = default)
     {
-        var connection = new SqliteConnection(_databaseOptions.ConnectionString)
+        SqliteConnection connection = new SqliteConnection(_databaseOptions.ConnectionString)
         {
             DefaultTimeout = _databaseOptions.CommandTimeoutSeconds
         };

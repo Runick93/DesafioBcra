@@ -28,28 +28,29 @@ public sealed class BcraClient : IBcraClient
             throw new ArgumentException("El CUIT debe tener 11 dígitos numéricos.", nameof(cuit));
         }
 
-        var url = new Uri(_httpClient.BaseAddress!, cuit);
+        Uri? url = new Uri(_httpClient.BaseAddress!, cuit);
         _logger.LogInformation("BCRA request: GET {Url}", url);
 
-        var stopwatch = Stopwatch.StartNew();
+        Stopwatch stopwatch = Stopwatch.StartNew();
         try
         {
             using var response = await _httpClient.GetAsync(url, cancellationToken);
-            var body = await response.Content.ReadAsStringAsync(cancellationToken);
+            string? body = await response.Content.ReadAsStringAsync(cancellationToken);
             stopwatch.Stop();
 
             _logger.LogInformation("BCRA response: {StatusCode} for {Url} in {ElapsedMs} ms", (int)response.StatusCode, url, stopwatch.ElapsedMilliseconds);
             _logger.LogDebug("BCRA response body: {Body}", body);
 
-            if (response.StatusCode == HttpStatusCode.NotFound)     {return null;}
+            if (response.StatusCode == HttpStatusCode.NotFound)     
+                { return null; }
 
             if (!response.IsSuccessStatusCode)
             {
-                var detail = TryReadErrorMessages(body);
+                string? detail = TryReadErrorMessages(body);
                 throw new BcraApiException($"El BCRA respondió {(int)response.StatusCode}{detail}", (int)response.StatusCode);
             }
 
-            var envelope = JsonSerializer.Deserialize<BcraEnvelope>(body, JsonOptions);
+            BcraEnvelope? envelope = JsonSerializer.Deserialize<BcraEnvelope>(body, JsonOptions);
             return envelope?.Results ?? throw new BcraApiException("La respuesta del BCRA no contiene resultados.", (int)response.StatusCode);
         }
         catch (BcraApiException)
@@ -81,7 +82,7 @@ public sealed class BcraClient : IBcraClient
     {
         try
         {
-            var envelope = JsonSerializer.Deserialize<BcraEnvelope>(body, JsonOptions);
+            BcraEnvelope? envelope = JsonSerializer.Deserialize<BcraEnvelope>(body, JsonOptions);
             return envelope?.ErrorMessages is { Count: > 0 } messages ? $": {string.Join(" ", messages)}" : string.Empty;
         }
         catch (JsonException)

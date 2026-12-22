@@ -18,11 +18,7 @@ public sealed class CachedBcraClient : IBcraClient
     private readonly CacheOptions _options;
     private readonly ILogger<CachedBcraClient> _logger;
 
-    public CachedBcraClient(
-        IBcraClient inner,
-        IMemoryCache cache,
-        IOptions<CacheOptions> options,
-        ILogger<CachedBcraClient> logger)
+    public CachedBcraClient(IBcraClient inner, IMemoryCache cache, IOptions<CacheOptions> options, ILogger<CachedBcraClient> logger)
     {
         _inner = inner;
         _cache = cache;
@@ -32,7 +28,7 @@ public sealed class CachedBcraClient : IBcraClient
 
     public async Task<SituacionCrediticia?> ObtenerDeudasAsync(string cuit, CancellationToken cancellationToken = default)
     {
-        var key = $"bcra:deudas:{cuit}";
+        string? key = $"bcra:deudas:{cuit}";
 
         if (_cache.TryGetValue(key, out SituacionCrediticia? cached))
         {
@@ -41,7 +37,7 @@ public sealed class CachedBcraClient : IBcraClient
         }
 
         _logger.LogInformation("Cache MISS for BCRA CUIT {Cuit}", cuit);
-        var result = await _inner.ObtenerDeudasAsync(cuit, cancellationToken);
+        SituacionCrediticia result = await _inner.ObtenerDeudasAsync(cuit, cancellationToken);
 
         if (result is not null)
         {

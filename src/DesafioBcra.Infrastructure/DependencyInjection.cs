@@ -23,8 +23,8 @@ public static class DependencyInjection
 
         services.AddHttpClient<BcraClient>((sp, client) =>
         {
-            var options = sp.GetRequiredService<IOptions<BcraApiOptions>>().Value;
-            var baseAddress = options.BaseAddress.EndsWith('/')
+            BcraApiOptions options = sp.GetRequiredService<IOptions<BcraApiOptions>>().Value;
+            string baseAddress = options.BaseAddress.EndsWith('/')
                 ? options.BaseAddress
                 : $"{options.BaseAddress}/";
             client.BaseAddress = new Uri(baseAddress);
@@ -40,11 +40,7 @@ public static class DependencyInjection
         return services;
     }
 
-    private static IServiceCollection AddValidatedOptions<TOptions>(
-        this IServiceCollection services,
-        IConfiguration configuration,
-        string sectionName)
-        where TOptions : class
+    private static IServiceCollection AddValidatedOptions<TOptions>(this IServiceCollection services, IConfiguration configuration, string sectionName) where TOptions : class
     {
         services.AddOptions<TOptions>()
             .Bind(configuration.GetSection(sectionName))
