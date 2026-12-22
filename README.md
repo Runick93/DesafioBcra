@@ -51,3 +51,18 @@ API REST en .NET 10 con arquitectura por capas (Domain / Application / Infrastru
   - `entidades[]` → `EntidadDeuda` (`entidad`, `situacion`, `fechaSit1`, `monto`, `diasAtrasoPago`, `refinanciaciones`, `recategorizacionOblig`, `situacionJuridica`, `irrecDisposicionTecnica`, `enRevision`, `procesoJud`)
 - Los nombres de los tipos son propios (el BCRA no los define). Los nombres de las propiedades coinciden con los campos del BCRA, por eso no hay DTOs intermedios.
 - `Situacion` es la clasificación del deudor (1 a 8, según la mora) y `FechaSit1` es la fecha de ingreso a esa situación. No se espera que venga vacía: si no hay situación de mora, la entidad no se informa. Aun así `FechaSit1` es `DateOnly?`, para que un dato faltante se vea como `null` y no como `0001-01-01`.
+
+### 6. Cache de la situación crediticia: decorador sobre `IBcraClient`
+
+**Decisión:** el cache se implementa como un decorador (`CachedBcraClient`, en `DesafioBcra.Infrastructure/Bcra`) que envuelve a `BcraClient` y usa `IMemoryCache`.
+
+**Motivos:**
+- `BcraClient` queda sin cache y se limita a hablar con el BCRA. El cache es una responsabilidad aparte.
+- Se puede probar el cache con un `IBcraClient` falso y verificar que el segundo request al mismo CUIT no vuelve a llamar al BCRA.
+
+**Comportamiento:**
+- Clave por CUIT: `bcra:deudas:{cuit}`. Expiración absoluta de `CacheOptions.BcraExpirationSeconds`.
+- Si el CUIT está en cache, se devuelve sin llamar al BCRA (se loguea `Cache HIT`). Si no, se llama al BCRA, se guarda y se devuelve (se loguea `Cache MISS`).
+- Solo se cachean respuestas con datos. Un CUIT sin datos en el BCRA (404, que devuelve `null`) no se cachea, y tampoco los errores.
+
+**Limitación conocida:** si dos requests del mismo CUIT llegan a la vez con el cache vacío, ambos llaman al BCRA. Evitarlo requeriría un lock por CUIT, que no se implementó.

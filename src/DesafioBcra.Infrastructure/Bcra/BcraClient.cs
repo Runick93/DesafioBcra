@@ -46,7 +46,7 @@ public sealed class BcraClient : IBcraClient
             if (!response.IsSuccessStatusCode)
             {
                 var detail = TryReadErrorMessages(body);
-                throw new BcraApiException($"El BCRA respondió {(int)response.StatusCode}{detail}.", (int)response.StatusCode);
+                throw new BcraApiException($"El BCRA respondió {(int)response.StatusCode}{detail}", (int)response.StatusCode);
             }
 
             var envelope = JsonSerializer.Deserialize<BcraEnvelope>(body, JsonOptions);
