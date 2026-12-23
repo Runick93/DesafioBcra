@@ -15,6 +15,9 @@
 **/bin
 **/charts
 **/docker-compose*
+**/*.db
+**/logs
+DesafioBcra.Tests/
 
 **/node_modules
 **/npm-debug.log

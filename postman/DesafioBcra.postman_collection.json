@@ -1,0 +1,499 @@
+{
+  "info": {
+    "_postman_id": "d8f6a3b1-4c2e-4f9a-8b1d-7e3c5a9f2b01",
+    "name": "DesafioBcra API",
+    "description": "Colección Postman para probar la API REST de Desafío BCRA (.NET 10).\n\nVariables de colección:\n- `baseUrl`: por defecto `http://localhost:5022` (perfil HTTP local). Si se ejecuta con Docker según el README, usar `http://localhost:9001`.\n- `cuit`: CUIT de un cliente del seed (`20373684199`, `20301234567`, `27324567891`, `20289876543`).\n- `cuentaId`: ID de una cuenta del seed (`1` a `5`).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5022",
+      "type": "string"
+    },
+    {
+      "key": "cuit",
+      "value": "20373684199",
+      "type": "string"
+    },
+    {
+      "key": "cuentaId",
+      "value": "1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Clientes",
+      "description": "Endpoints para consultar clientes y su situación crediticia en el BCRA.",
+      "item": [
+        {
+          "name": "Listar todos los clientes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Devuelve header X-Correlation-ID', () => {",
+                  "    pm.response.to.have.header('X-Correlation-ID');",
+                  "});",
+                  "",
+                  "pm.test('Respuesta es un array JSON', () => {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/clientes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "clientes"
+              ]
+            },
+            "description": "Devuelve el listado completo de clientes registrados en SQLite."
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener cliente por CUIT (con cuentas y BCRA)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Devuelve header X-Correlation-ID', () => {",
+                  "    pm.response.to.have.header('X-Correlation-ID');",
+                  "});",
+                  "",
+                  "pm.test('Respuesta es un objeto JSON con datos del cliente', () => {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('object');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/clientes/{{cuit}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "clientes",
+                "{{cuit}}"
+              ]
+            },
+            "description": "Devuelve el cliente por CUIT incluyendo sus cuentas locales y su situación crediticia consultada a la API del BCRA (o desde cache en memoria)."
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener cliente por CUIT (con X-Correlation-ID)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Propagación de X-Correlation-ID en respuesta', () => {",
+                  "    pm.expect(pm.response.headers.get('X-Correlation-ID')).to.eql('postman-test-correlation-001');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "postman-test-correlation-001",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/clientes/{{cuit}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "clientes",
+                "{{cuit}}"
+              ]
+            },
+            "description": "Verifica que el middleware tome el header X-Correlation-ID entrante, lo propague a los logs/BCRA y lo devuelva en la respuesta."
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener cliente inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404 Not Found', () => {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test('Devuelve ProblemDetails', () => {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.status).to.eql(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/clientes/20000000000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "clientes",
+                "20000000000"
+              ]
+            },
+            "description": "Consulta un CUIT de 11 dígitos que no existe en la base local. Debe responder 404 Not Found."
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener cliente con CUIT inválido (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400 Bad Request', () => {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/clientes/123",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "clientes",
+                "123"
+              ]
+            },
+            "description": "Consulta con un CUIT de formato inválido. Debe responder 400 Bad Request."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Cuentas",
+      "description": "Endpoints para consultar cuentas y sus movimientos.",
+      "item": [
+        {
+          "name": "Obtener cuenta por ID con movimientos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Devuelve header X-Correlation-ID', () => {",
+                  "    pm.response.to.have.header('X-Correlation-ID');",
+                  "});",
+                  "",
+                  "pm.test('Respuesta incluye movimientos', () => {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('object');",
+                  "    pm.expect(data.movimientos).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/cuentas/{{cuentaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "cuentas",
+                "{{cuentaId}}"
+              ]
+            },
+            "description": "Devuelve los datos de una cuenta y el listado de sus movimientos (IDs del seed: 1 a 5)."
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener cuenta inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404 Not Found', () => {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test('Devuelve ProblemDetails', () => {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.status).to.eql(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/cuentas/999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "cuentas",
+                "999"
+              ]
+            },
+            "description": "Consulta una cuenta inexistente. Debe responder 404 Not Found."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Health",
+      "description": "Endpoints de salud de la aplicación y sus dependencias (SQLite y BCRA).",
+      "item": [
+        {
+          "name": "Health Check (/health)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK o 503 Service Unavailable', () => {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 503]);",
+                  "});",
+                  "",
+                  "pm.test('Respuesta JSON válida', () => {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('object');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "Endpoint estándar de Health Checks de ASP.NET Core. Refleja el estado de SQLite y del circuito hacia el BCRA."
+          },
+          "response": []
+        },
+        {
+          "name": "Health Status (/api/v1/health/status)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Incluye status y services', () => {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.have.property('status');",
+                  "    pm.expect(data).to.have.property('services');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/health/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "health",
+                "status"
+              ]
+            },
+            "description": "Devuelve el estado de salud detallado de los servicios utilizados."
+          },
+          "response": []
+        },
+        {
+          "name": "Ping (/api/v1/health/ping)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/health/ping",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "health",
+                "ping"
+              ]
+            },
+            "description": "Ping simple para verificar que la API está respondiendo."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

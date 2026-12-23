@@ -5,6 +5,8 @@ using DesafioBcra.Domain.Exceptions;
 using DesafioBcra.Domain.Interfaces;
 using DesafioBcra.Domain.Models;
 using Microsoft.Extensions.Logging;
+using Polly.CircuitBreaker;
+using Polly.Timeout;
 
 namespace DesafioBcra.Infrastructure.Bcra;
 
@@ -56,6 +58,16 @@ public sealed class BcraClient : IBcraClient
         catch (BcraApiException)
         {
             throw;
+        }
+        catch (BrokenCircuitException ex)
+        {
+            _logger.LogWarning(ex, "BCRA circuit breaker is OPEN: rejecting GET {Url}", url);
+            throw new BcraApiException("El circuito hacia el BCRA está abierto por fallos repetidos. Intente nuevamente más tarde.", innerException: ex);
+        }
+        catch (TimeoutRejectedException ex)
+        {
+            _logger.LogError(ex, "BCRA request timed out by resilience policy: GET {Url} after {ElapsedMs} ms", url, stopwatch.ElapsedMilliseconds);
+            throw new BcraApiException("Timeout al consultar el BCRA.", innerException: ex);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {

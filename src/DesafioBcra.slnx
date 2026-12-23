@@ -3,4 +3,5 @@
   <Project Path="DesafioBcra.Application/DesafioBcra.Application.csproj" />
   <Project Path="DesafioBcra.Domain/DesafioBcra.Domain.csproj" />
   <Project Path="DesafioBcra.Infrastructure/DesafioBcra.Infrastructure.csproj" />
+  <Project Path="DesafioBcra.Tests/DesafioBcra.Tests.csproj" />
 </Solution>

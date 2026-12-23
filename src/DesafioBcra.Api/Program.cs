@@ -1,4 +1,8 @@
+using DesafioBcra.Api.HealthChecks;
+using DesafioBcra.Api.Middleware;
+using DesafioBcra.Application;
 using DesafioBcra.Infrastructure;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Serilog;
 
 namespace DesafioBcra.Api
@@ -23,7 +27,11 @@ namespace DesafioBcra.Api
                     .Enrich.FromLogContext());
 
                 // Add services to the container.
+                builder.Services.AddApplication();
                 builder.Services.AddInfrastructure(builder.Configuration);
+
+                builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+                builder.Services.AddProblemDetails();
 
                 builder.Services.AddControllers();
                 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
@@ -31,6 +39,8 @@ namespace DesafioBcra.Api
 
                 var app = builder.Build();
 
+                app.UseMiddleware<CorrelationIdMiddleware>();
+                app.UseExceptionHandler();
                 app.UseSerilogRequestLogging();
 
                 // Configure the HTTP request pipeline.
@@ -45,6 +55,10 @@ namespace DesafioBcra.Api
                 app.UseAuthorization();
 
                 app.MapControllers();
+                app.MapHealthChecks("/health", new HealthCheckOptions
+                {
+                    ResponseWriter = HealthCheckResponseWriter.WriteResponse
+                });
 
                 app.Run();
                 return 0;
