@@ -16,11 +16,11 @@ public sealed class SqliteHealthCheck(IDbConnectionFactory connectionFactory) : 
             var command = new CommandDefinition("SELECT 1;", cancellationToken: cancellationToken);
             await connection.ExecuteScalarAsync<int>(command);
 
-            return HealthCheckResult.Healthy("SQLite database is reachable.");
+            return HealthCheckResult.Healthy("La base de datos SQLite está disponible.");
         }
         catch (Exception ex)
         {
-            return HealthCheckResult.Unhealthy("SQLite database is unreachable.", ex);
+            return HealthCheckResult.Unhealthy("No se puede conectar con la base de datos SQLite.", ex);
         }
     }
 }

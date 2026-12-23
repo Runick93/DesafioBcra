@@ -26,14 +26,14 @@ public sealed class BcraHealthCheck(
         if (circuitBreakerState.State == BcraCircuitState.Open)
         {
             return HealthCheckResult.Unhealthy(
-                $"BCRA circuit breaker is OPEN. Last reason: {circuitBreakerState.LastReason ?? "repeated failures"}.",
+                $"El circuit breaker de BCRA está ABIERTO. Último motivo: {circuitBreakerState.LastReason ?? "fallos repetidos"}.",
                 data: data);
         }
 
         if (circuitBreakerState.State == BcraCircuitState.HalfOpen)
         {
             return HealthCheckResult.Degraded(
-                "BCRA circuit breaker is HALF-OPEN (probing recovery).",
+                "El circuit breaker de BCRA está SEMI-ABIERTO (verificando recuperación).",
                 data: data);
         }
 
@@ -46,25 +46,25 @@ public sealed class BcraHealthCheck(
             if ((int)response.StatusCode >= 500)
             {
                 return HealthCheckResult.Unhealthy(
-                    $"BCRA API returned HTTP {(int)response.StatusCode} (circuit: {circuitBreakerState.State}).",
+                    $"La API del BCRA devolvió HTTP {(int)response.StatusCode} (circuito: {circuitBreakerState.State}).",
                     data: data);
             }
 
             return HealthCheckResult.Healthy(
-                $"BCRA API is reachable (HTTP {(int)response.StatusCode}, circuit: {circuitBreakerState.State}).",
+                $"La API del BCRA está disponible (HTTP {(int)response.StatusCode}, circuito: {circuitBreakerState.State}).",
                 data: data);
         }
         catch (OperationCanceledException ex) when (!cancellationToken.IsCancellationRequested)
         {
             return HealthCheckResult.Unhealthy(
-                $"BCRA API health check timed out (circuit: {circuitBreakerState.State}).",
+                $"El chequeo de salud de la API del BCRA agotó el tiempo de espera (circuito: {circuitBreakerState.State}).",
                 ex,
                 data);
         }
         catch (Exception ex)
         {
             return HealthCheckResult.Unhealthy(
-                $"BCRA API is unreachable (circuit: {circuitBreakerState.State}).",
+                $"No se puede conectar con la API del BCRA (circuito: {circuitBreakerState.State}).",
                 ex,
                 data);
         }

@@ -5,10 +5,7 @@ using DesafioBcra.Domain.Models;
 
 namespace DesafioBcra.Application.Services;
 
-public sealed class ClienteService(
-    IClienteRepository clienteRepository,
-    ICuentaRepository cuentaRepository,
-    IBcraClient bcraClient) : IClienteService
+public sealed class ClienteService(IClienteRepository clienteRepository, ICuentaRepository cuentaRepository, IBcraClient bcraClient) : IClienteService
 {
     public async Task<IReadOnlyList<ClienteDto>> ObtenerTodosAsync(CancellationToken cancellationToken = default)
     {
@@ -27,12 +24,12 @@ public sealed class ClienteService(
         }
 
         var cliente = await clienteRepository.ObtenerPorCuitAsync(cuit, cancellationToken);
+
         if (cliente is null)
-        {
-            return null;
-        }
+            { return null; }
 
         var cuentas = await cuentaRepository.ObtenerPorClienteIdAsync(cliente.Id, cancellationToken);
+
         var situacionBcra = await bcraClient.ObtenerDeudasAsync(cuit, cancellationToken);
 
         var cuentasDto = cuentas

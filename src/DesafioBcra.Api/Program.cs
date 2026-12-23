@@ -2,6 +2,7 @@ using DesafioBcra.Api.HealthChecks;
 using DesafioBcra.Api.Middleware;
 using DesafioBcra.Application;
 using DesafioBcra.Infrastructure;
+using HealthChecks.UI.Client;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Serilog;
 
@@ -37,6 +38,17 @@ namespace DesafioBcra.Api
                 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
                 builder.Services.AddOpenApi();
 
+                builder.Services.AddHealthChecksUI(setup =>
+                {
+                    setup.SetEvaluationTimeInSeconds(15);
+                    setup.MaximumHistoryEntriesPerEndpoint(50);
+                    setup.AddHealthCheckEndpoint("DesafioBcra API", "/health-ui-json");
+                    setup.UseApiEndpointHttpMessageHandler(_ => new HttpClientHandler
+                    {
+                        UseProxy = false
+                    });
+                }).AddInMemoryStorage();
+
                 var app = builder.Build();
 
                 app.UseMiddleware<CorrelationIdMiddleware>();
@@ -58,6 +70,15 @@ namespace DesafioBcra.Api
                 app.MapHealthChecks("/health", new HealthCheckOptions
                 {
                     ResponseWriter = HealthCheckResponseWriter.WriteResponse
+                });
+                app.MapHealthChecks("/health-ui-json", new HealthCheckOptions
+                {
+                    ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
+                });
+                app.MapHealthChecksUI(options =>
+                {
+                    options.UIPath = "/health-ui";
+                    options.ApiPath = "/health-ui-api";
                 });
 
                 app.Run();
